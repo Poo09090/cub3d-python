@@ -1,0 +1,32 @@
+[project]
+name = "cub3d-python"
+version = "1.0.0"
+description = "Игра от первого лица методом рейкастинга (cub3D на Python)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pygame>=2.6.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "mypy>=1.10.0", "ruff>=0.5.0"]
+
+[tool.uv]
+package = false
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+
+[[tool.mypy.overrides]]
+module = ["pygame", "pygame.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
