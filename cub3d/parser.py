@@ -46,30 +46,31 @@ def parse_scene(path: str | Path) -> Scene:
 def _read_elements(lines: Sequence[str]) -> tuple[dict[str, tuple[str, int]], int]:
     values: dict[str, tuple[str, int]] = {}
     index = 0
-    while len(values) < len(ELEMENT_IDS) and index < len(lines):
-        raw = lines[index]
-        stripped = raw.strip()
+    while index < len(lines):
+        stripped = lines[index].strip()
         if not stripped:
             index += 1
             continue
         ident = stripped.split(maxsplit=1)[0]
-        if ident not in ELEMENT_IDS:
-            missing = [item for item in ELEMENT_IDS if item not in values]
-            if missing and MAP_CHARS_RE.match(stripped):
-                raise SceneFormatError(
-                    f"строка {index + 1}: карта начинается раньше, чем задан элемент {missing[0]}"
-                )
-            raise SceneFormatError(
-                f"строка {index + 1}: неизвестный элемент {ident}, "
-                f"ожидается {', '.join(ELEMENT_IDS)}"
-            )
         if ident in values:
             raise SceneFormatError(f"строка {index + 1}: элемент {ident} задан дважды")
-        value = stripped[len(ident) :].strip()
-        if not value:
-            raise SceneFormatError(f"строка {index + 1}: у элемента {ident} нет значения")
-        values[ident] = (value, index + 1)
-        index += 1
+        if ident in ELEMENT_IDS:
+            value = stripped[len(ident) :].strip()
+            if not value:
+                raise SceneFormatError(f"строка {index + 1}: у элемента {ident} нет значения")
+            values[ident] = (value, index + 1)
+            index += 1
+            continue
+        missing = [item for item in ELEMENT_IDS if item not in values]
+        if MAP_CHARS_RE.match(stripped) and not missing:
+            break
+        if MAP_CHARS_RE.match(stripped):
+            raise SceneFormatError(
+                f"строка {index + 1}: карта начинается раньше, чем задан элемент {missing[0]}"
+            )
+        raise SceneFormatError(
+            f"строка {index + 1}: неизвестный элемент {ident}, ожидается {', '.join(ELEMENT_IDS)}"
+        )
 
     missing = [item for item in ELEMENT_IDS if item not in values]
     if missing:
@@ -77,9 +78,7 @@ def _read_elements(lines: Sequence[str]) -> tuple[dict[str, tuple[str, int]], in
     return values, index
 
 
-def _read_map_lines(
-    lines: Sequence[str], start: int
-) -> tuple[tuple[tuple[str, ...], ...], Spawn]:
+def _read_map_lines(lines: Sequence[str], start: int) -> tuple[tuple[tuple[str, ...], ...], Spawn]:
     rows = _collect_map_rows(lines, start)
     width = max(len(row) for row in rows)
     padded = [row.ljust(width) for row in rows]
@@ -180,4 +179,3 @@ def _resolve_texture(scene_path: Path, raw: str, line: int) -> Path:
     if not resolved.is_file():
         raise SceneFormatError(f"строка {line}: текстура {raw} не найдена")
     return resolved
-

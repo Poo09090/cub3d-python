@@ -179,3 +179,21 @@ def _write_scene(tmp_path: Path, rows: list[str]) -> Path:
     )
     scene_path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
     return scene_path
+
+
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [
+        ("missing_element.cub", "карта начинается раньше, чем задан элемент WE"),
+        ("duplicate_element.cub", "элемент F задан дважды"),
+        ("bad_color.cub", "цвет C выходит за пределы 0..255"),
+        ("missing_texture.cub", "текстура ../../textures/nope.png не найдена"),
+        ("no_player.cub", "в карте нет игрока"),
+        ("two_players.cub", "второй игрок"),
+        ("open_map.cub", "на краю карты"),
+        ("bad_char.cub", "недопустимый символ '2' в карте"),
+    ],
+)
+def test_rejected_maps(name: str, message: str) -> None:
+    with pytest.raises(SceneFormatError, match=message):
+        parse_scene(Path("maps/bad") / name)
