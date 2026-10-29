@@ -8,7 +8,7 @@ from .scene import MAP_CHARS_RE, Color
 
 ELEMENT_IDS: Final = ("NO", "SO", "WE", "EA", "F", "C")
 COLOR_IDS: Final = ("F", "C")
-COLOR_RE: Final = re.compile(r"^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$")
+COLOR_RE: Final = re.compile(r"^\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$")
 
 
 def _read_elements(lines: Sequence[str]) -> tuple[dict[str, tuple[str, int]], int]:
