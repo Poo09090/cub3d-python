@@ -4,19 +4,27 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal
 
-Direction = Literal["N", "S", "E", "W"]
+Direction = Literal["NO", "SO", "WE", "EA"]
 
 WALL: Final = "1"
 FLOOR: Final = "0"
 VOID: Final = " "
 PLAYER_CHARS: Final = "NSEW"
+MAP_CHARS: Final = frozenset("01NSEW ")
 MAP_CHARS_RE: Final = re.compile(r"^[01NSEW ]+$")
 
+PLAYER_DIRECTIONS: Final[dict[str, Direction]] = {
+    "N": "NO",
+    "S": "SO",
+    "W": "WE",
+    "E": "EA",
+}
+
 START_VECTORS: Final[dict[Direction, tuple[float, float, float, float]]] = {
-    "N": (0.0, -1.0, 0.65, 0.0),
-    "S": (0.0, 1.0, -0.65, 0.0),
-    "E": (1.0, 0.0, 0.0, 0.65),
-    "W": (-1.0, 0.0, 0.0, -0.65),
+    "NO": (0.0, -1.0, 0.65, 0.0),
+    "SO": (0.0, 1.0, -0.65, 0.0),
+    "WE": (-1.0, 0.0, 0.0, -0.65),
+    "EA": (1.0, 0.0, 0.0, 0.65),
 }
 
 
