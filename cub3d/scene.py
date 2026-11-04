@@ -61,6 +61,8 @@ class Scene:
         return VOID
 
     def is_wall(self, x: int, y: int) -> bool:
+        if not (0 <= x < self.width and 0 <= y < self.height):
+            return True
         return self.cell(x, y) == WALL
 
     def is_passable(self, x: int, y: int) -> bool:
