@@ -73,3 +73,33 @@ def test_south_and_west_directions() -> None:
     assert south.side == 1
     assert west.direction == "WE"
     assert west.side == 0
+
+
+@pytest.mark.parametrize("camera_x", [-0.9, -0.5, 0.0, 0.5, 0.9])
+def test_flat_wall_distance_is_constant(camera_x: float) -> None:
+    scene = box_scene()
+    player = Player.from_direction(2.5, 2.5, "EA")
+
+    hit = cast_ray(scene, player, camera_x)
+
+    assert hit.distance == pytest.approx(1.5)
+    assert hit.direction == "EA"
+
+
+def test_texture_columns_cover_whole_texture() -> None:
+    scene = box_scene()
+    player = Player.from_direction(2.5, 2.5, "EA")
+
+    columns = {cast_column(scene, player, column, 64).texture_column for column in range(64)}
+
+    assert min(columns) <= 3
+    assert max(columns) >= 60
+
+
+def test_maze_rays_hit_inside_map() -> None:
+    scene = parse_scene(Path("maps/maze.cub"))
+    player = Player.from_spawn(scene.spawn)
+
+    for column in range(0, scene.width, 3):
+        hit = cast_column(scene, player, column, scene.width)
+        assert 0 < hit.distance <= max(scene.width, scene.height) + 1
