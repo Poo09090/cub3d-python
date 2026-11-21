@@ -1,66 +1,76 @@
 from pathlib import Path
 
 import pygame
+import pytest
 
 from cub3d.parser import parse_scene
 from cub3d.player import Player
-from cub3d.renderer import WALL_COLORS, draw_frame
-from cub3d.scene import Color, Scene, Spawn
+from cub3d.renderer import draw_frame
+from cub3d.scene import Scene
+from cub3d.textures import load_textures
 
 
-def box_scene() -> Scene:
-    cells = tuple(
-        tuple("1" if line in (0, 4) or column in (0, 4) else "0" for column in range(5))
-        for line in range(5)
-    )
-    return Scene(
-        width=5,
-        height=5,
-        cells=cells,
-        textures={},
-        floor=Color(60, 60, 70),
-        ceiling=Color(150, 190, 230),
-        spawn=Spawn(2.5, 2.5, "EA"),
+@pytest.fixture
+def scene() -> Scene:
+    pygame.display.set_mode((1, 1))
+    return parse_scene(Path("maps/simple.cub"))
+
+
+def wall_pixels(surface: pygame.Surface, scene: Scene, column: int) -> int:
+    background = {scene.floor.rgb(), scene.ceiling.rgb()}
+    return sum(
+        1 for y in range(surface.get_height()) if surface.get_at((column, y))[:3] not in background
     )
 
 
-def test_floor_and_ceiling_fill_screen() -> None:
-    scene = box_scene()
-    player = Player.from_direction(2.5, 2.5, "EA")
+def test_floor_and_ceiling_fill_screen(scene: Scene) -> None:
+    pygame.display.set_mode((1, 1))
+    textures = load_textures(scene)
+    player = Player.from_spawn(scene.spawn)
     surface = pygame.Surface((96, 60))
 
-    draw_frame(surface, scene, player)
+    draw_frame(surface, scene, player, textures)
 
-    assert surface.get_at((0, 0))[:3] == scene.ceiling.rgb()
-    assert surface.get_at((0, 59))[:3] == scene.floor.rgb()
+    assert surface.get_at((48, 0))[:3] == scene.ceiling.rgb()
+    assert surface.get_at((48, 59))[:3] == scene.floor.rgb()
 
 
-def test_wall_strip_in_center() -> None:
-    scene = box_scene()
-    player = Player.from_direction(2.5, 2.5, "EA")
+def test_wall_strip_in_center(scene: Scene) -> None:
+    pygame.display.set_mode((1, 1))
+    textures = load_textures(scene)
+    player = Player.from_spawn(scene.spawn)
     surface = pygame.Surface((96, 60))
 
-    draw_frame(surface, scene, player)
+    draw_frame(surface, scene, player, textures)
 
-    assert surface.get_at((48, 30))[:3] == WALL_COLORS["EA"].rgb()
+    assert wall_pixels(surface, scene, 48) > 0
     assert surface.get_at((48, 2))[:3] == scene.ceiling.rgb()
     assert surface.get_at((48, 57))[:3] == scene.floor.rgb()
 
 
-def test_closer_wall_looks_taller() -> None:
-    scene = parse_scene(Path("maps/simple.cub"))
+def test_same_wall_texture_columns_differ(scene: Scene) -> None:
+    pygame.display.set_mode((1, 1))
+    textures = load_textures(scene)
+    player = Player.from_spawn(scene.spawn)
+    surface = pygame.Surface((96, 60))
+
+    draw_frame(surface, scene, player, textures)
+
+    middle = {surface.get_at((95 // 2, y))[:3] for y in range(60) if y in (25, 26, 27, 28)}
+    assert len(middle) > 1
+
+
+def test_closer_wall_looks_taller(scene: Scene) -> None:
+    pygame.display.set_mode((1, 1))
+    textures = load_textures(scene)
     surface = pygame.Surface((96, 60))
     near = Player.from_spawn(scene.spawn)
     near.x, near.y = 4.5, 1.5
     far = Player.from_spawn(scene.spawn)
 
-    draw_frame(surface, scene, near)
-    wall_pixels_near = sum(
-        1 for y in range(60) if surface.get_at((48, y))[:3] == WALL_COLORS["NO"].rgb()
-    )
-    draw_frame(surface, scene, far)
-    wall_pixels_far = sum(
-        1 for y in range(60) if surface.get_at((48, y))[:3] == WALL_COLORS["NO"].rgb()
-    )
+    draw_frame(surface, scene, near, textures)
+    near_height = wall_pixels(surface, scene, 48)
+    draw_frame(surface, scene, far, textures)
+    far_height = wall_pixels(surface, scene, 48)
 
-    assert wall_pixels_near > wall_pixels_far
+    assert near_height > far_height

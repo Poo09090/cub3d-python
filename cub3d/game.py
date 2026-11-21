@@ -4,6 +4,7 @@ from .parser import parse_scene
 from .player import Player
 from .renderer import HEIGHT, WIDTH, draw_frame
 from .scene import Scene
+from .textures import load_textures
 
 PygameError = pygame.error
 
@@ -20,6 +21,7 @@ class Game:
         self.screen = pygame.display.set_mode((width, height))
         self.clock = pygame.time.Clock()
         pygame.display.set_caption("cub3d")
+        self.textures = load_textures(scene)
         self.running = True
 
     def run(self) -> None:
@@ -27,7 +29,7 @@ class Game:
             dt = min(self.clock.tick(FPS) / 1000.0, MAX_FRAME_TIME)
             self.handle_events()
             self.update(dt)
-            draw_frame(self.screen, self.scene, self.player)
+            draw_frame(self.screen, self.scene, self.player, self.textures)
             pygame.display.flip()
 
     def handle_events(self) -> None:
