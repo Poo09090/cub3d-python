@@ -24,3 +24,36 @@ def draw_frame(
         texture_column = textures[hit.direction][hit.texture_column]
         strip = pygame.transform.scale(texture_column, (1, strip_height))
         surface.blit(strip, (column, top))
+
+
+MINIMAP_CELL = 8
+MINIMAP_MARGIN = 12
+MINIMAP_WALL = (40, 40, 40)
+MINIMAP_FLOOR = (210, 210, 210)
+MINIMAP_PLAYER = (230, 40, 40)
+
+
+def draw_minimap(surface: pygame.Surface, scene: Scene, player: Player) -> None:
+    left = MINIMAP_MARGIN
+    top = MINIMAP_MARGIN
+    for line in range(scene.height):
+        for column in range(scene.width):
+            if scene.cell(column, line) == "1":
+                color = MINIMAP_WALL
+            else:
+                color = MINIMAP_FLOOR
+            surface.fill(
+                color,
+                (
+                    left + column * MINIMAP_CELL,
+                    top + line * MINIMAP_CELL,
+                    MINIMAP_CELL,
+                    MINIMAP_CELL,
+                ),
+            )
+    pygame.draw.circle(
+        surface,
+        MINIMAP_PLAYER,
+        (left + int(player.x * MINIMAP_CELL), top + int(player.y * MINIMAP_CELL)),
+        3,
+    )
