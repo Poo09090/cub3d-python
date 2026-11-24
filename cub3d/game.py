@@ -2,7 +2,7 @@ import pygame
 
 from .parser import parse_scene
 from .player import Player
-from .renderer import HEIGHT, WIDTH, draw_frame
+from .renderer import HEIGHT, WIDTH, draw_frame, draw_minimap
 from .scene import Scene
 from .textures import load_textures
 
@@ -30,6 +30,7 @@ class Game:
             self.handle_events()
             self.update(dt)
             draw_frame(self.screen, self.scene, self.player, self.textures)
+            draw_minimap(self.screen, self.scene, self.player)
             pygame.display.flip()
 
     def handle_events(self) -> None:

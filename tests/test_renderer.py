@@ -5,7 +5,15 @@ import pytest
 
 from cub3d.parser import parse_scene
 from cub3d.player import Player
-from cub3d.renderer import draw_frame
+from cub3d.renderer import (
+    MINIMAP_CELL,
+    MINIMAP_FLOOR,
+    MINIMAP_MARGIN,
+    MINIMAP_PLAYER,
+    MINIMAP_WALL,
+    draw_frame,
+    draw_minimap,
+)
 from cub3d.scene import Scene
 from cub3d.textures import load_textures
 
@@ -74,3 +82,17 @@ def test_closer_wall_looks_taller(scene: Scene) -> None:
     far_height = wall_pixels(surface, scene, 48)
 
     assert near_height > far_height
+
+
+def test_minimap_draws_walls_floor_and_player(scene: Scene) -> None:
+    pygame.display.set_mode((1, 1))
+    player = Player.from_spawn(scene.spawn)
+    surface = pygame.Surface((960, 600))
+
+    draw_minimap(surface, scene, player)
+
+    margin = MINIMAP_MARGIN
+    assert surface.get_at((margin + 2, margin + 2))[:3] == MINIMAP_WALL
+    assert surface.get_at((margin + 2 * 8 + 4, margin + 2 * 8 + 4))[:3] == MINIMAP_FLOOR
+    player_pixel = (margin + int(player.x * MINIMAP_CELL), margin + int(player.y * MINIMAP_CELL))
+    assert surface.get_at(player_pixel)[:3] == MINIMAP_PLAYER
