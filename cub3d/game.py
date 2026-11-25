@@ -22,6 +22,7 @@ class Game:
         self.clock = pygame.time.Clock()
         pygame.display.set_caption("cub3d")
         self.textures = load_textures(scene)
+        self.shading = True
         self.running = True
 
     def run(self) -> None:
@@ -29,7 +30,7 @@ class Game:
             dt = min(self.clock.tick(FPS) / 1000.0, MAX_FRAME_TIME)
             self.handle_events()
             self.update(dt)
-            draw_frame(self.screen, self.scene, self.player, self.textures)
+            draw_frame(self.screen, self.scene, self.player, self.textures, self.shading)
             draw_minimap(self.screen, self.scene, self.player)
             pygame.display.flip()
 
@@ -39,6 +40,8 @@ class Game:
                 self.running = False
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 self.running = False
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_f:
+                self.shading = not self.shading
 
     def update(self, dt: float) -> None:
         keys = pygame.key.get_pressed()

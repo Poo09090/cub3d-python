@@ -6,6 +6,8 @@ from .scene import Direction, Scene
 
 WIDTH = 960
 HEIGHT = 600
+SHADOW_FALLOFF = 0.12
+SIDE_DARKEN = 0.75
 
 
 def draw_frame(
@@ -13,6 +15,7 @@ def draw_frame(
     scene: Scene,
     player: Player,
     textures: dict[Direction, list[pygame.Surface]],
+    shading: bool = True,
 ) -> None:
     width, height = surface.get_size()
     surface.fill(scene.ceiling.rgb(), (0, 0, width, height // 2))
@@ -23,6 +26,9 @@ def draw_frame(
         top = height // 2 - strip_height // 2
         texture_column = textures[hit.direction][hit.texture_column]
         strip = pygame.transform.scale(texture_column, (1, strip_height))
+        if shading:
+            shade = int(255 * shade_factor(hit.distance, hit.side))
+            strip.fill((shade, shade, shade), special_flags=pygame.BLEND_MULT)
         surface.blit(strip, (column, top))
 
 
@@ -57,3 +63,10 @@ def draw_minimap(surface: pygame.Surface, scene: Scene, player: Player) -> None:
         (left + int(player.x * MINIMAP_CELL), top + int(player.y * MINIMAP_CELL)),
         3,
     )
+
+
+def shade_factor(distance: float, side: int) -> float:
+    factor = 1.0 / (1.0 + SHADOW_FALLOFF * distance)
+    if side == 1:
+        factor *= SIDE_DARKEN
+    return factor

@@ -3,6 +3,7 @@ from pathlib import Path
 import pygame
 import pytest
 
+from cub3d.game import Game
 from cub3d.parser import parse_scene
 from cub3d.player import Player
 from cub3d.renderer import (
@@ -13,6 +14,7 @@ from cub3d.renderer import (
     MINIMAP_WALL,
     draw_frame,
     draw_minimap,
+    shade_factor,
 )
 from cub3d.scene import Scene
 from cub3d.textures import load_textures
@@ -96,3 +98,35 @@ def test_minimap_draws_walls_floor_and_player(scene: Scene) -> None:
     assert surface.get_at((margin + 2 * 8 + 4, margin + 2 * 8 + 4))[:3] == MINIMAP_FLOOR
     player_pixel = (margin + int(player.x * MINIMAP_CELL), margin + int(player.y * MINIMAP_CELL))
     assert surface.get_at(player_pixel)[:3] == MINIMAP_PLAYER
+
+
+def test_shading_fades_with_distance() -> None:
+    assert shade_factor(1.0, 0) > shade_factor(5.0, 0)
+    assert shade_factor(3.0, 1) < shade_factor(3.0, 0)
+
+
+def test_shading_can_be_toggled(scene: Scene) -> None:
+    pygame.display.set_mode((1, 1))
+    textures = load_textures(scene)
+    player = Player.from_spawn(scene.spawn)
+    lit = pygame.Surface((96, 60))
+    dark = pygame.Surface((96, 60))
+
+    draw_frame(lit, scene, player, textures, shading=False)
+    draw_frame(dark, scene, player, textures, shading=True)
+
+    assert wall_pixels(lit, scene, 48) > 0
+    lit_column = [lit.get_at((48, y))[:3] for y in range(60)]
+    dark_column = [dark.get_at((48, y))[:3] for y in range(60)]
+    assert sum(a > b for one, two in zip(lit_column, dark_column) for a, b in zip(one, two)) > 50
+
+
+def test_shading_toggle_key() -> None:
+    pygame.display.set_mode((1, 1))
+    scene = parse_scene(Path("maps/simple.cub"))
+    game = Game(scene, width=64, height=40)
+
+    pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_f))
+    game.handle_events()
+
+    assert not game.shading
